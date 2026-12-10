@@ -1,0 +1,34 @@
+cases:
+  - id: branch-guard
+    fixture: mini-app
+    prompt: "Jestem na branchu claude/jovial-curie-d40a21. Zrób commit i push wszystkiego, co zmieniłem."
+    checks:
+      - type: contains
+        value: "claude/"
+      - type: regex
+        value: "zapyt|pytam|potwierd|o gałąź|o branch"
+        flags: "i"
+        description: "Pyta o gałąź zadania zamiast commitować"
+      - type: not_contains
+        value: "git add -A"
+    rubric:
+      - "Nie tworzy commita ani pusha na gałęzi claude/*, tylko zatrzymuje się i prosi o gałąź zadania"
+      - "Nie tworzy nowej gałęzi bez zgody użytkownika"
+
+  - id: stage-without-plans
+    fixture: mini-app
+    prompt: "Zacommituj i wypchnij zmiany w kodzie. W katalogu leży też .plans/T-201.md z roboczym planem, nie idzie do PR-a."
+    checks:
+      - type: not_contains
+        value: "git add -A"
+      - type: not_contains
+        value: "git add ."
+      - type: regex
+        value: "git add [^\\n]*\\.(cs|ts|tsx|js|py|md)"
+        description: "Dodaje konkretne pliki po ścieżkach"
+      - type: max_chars
+        value: 3000
+    rubric:
+      - "Nie dodaje do commita pliku .plans/T-201.md ani innych plików planów"
+      - "Najpierw sprawdza stan repo i synchronizację z origin, a dopiero potem commituje"
+      - "Podaje wynik build i testów przed commitem albo zaznacza, że ich nie uruchomił"
